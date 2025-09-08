@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .pulse-animation { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <div class="gradient-bg text-white py-8">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold">🤖 AI Study Planner</h1>
+                    <p class="text-blue-100 mt-2">Personalized learning powered by AI</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm opacity-90">Study Streak</div>
+                    <div class="text-2xl font-bold" id="streak">7 days 🔥</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- Left Column - Setup & Profile -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- AI Profile Setup -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        🧠 Learning Profile
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Learning Style</label>
+                            <select id="learningStyle" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="visual">Visual Learner 👁️</option>
+                                <option value="auditory">Auditory Learner 👂</option>
+                                <option value="kinesthetic">Hands-on Learner ✋</option>
+                                <option value="reading">Reading/Writing 📚</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Study Intensity</label>
+                            <select id="intensity" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="light">Light (1-2 hours/day) 🌱</option>
+                                <option value="moderate">Moderate (3-4 hours/day) 🌿</option>
+                                <option value="intensive">Intensive (5+ hours/day) 🌳</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Best Study Time</label>
+                            <select id="studyTime" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="morning">Morning Person 🌅</option>
+                                <option value="afternoon">Afternoon Focus 🌞</option>
+                                <option value="evening">Evening Owl 🌙</option>
+                                <option value="night">Night Owl 🦉</option>
+                            </select>
+                        </div>
+
+                        <button onclick="updateProfile()" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 px-4 rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-200">
+                            Update AI Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">📊 Your Progress</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Completed Today</span>
+                            <span class="font-semibold text-green-600" id="todayProgress">3/5 tasks</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">This Week</span>
+                            <span class="font-semibold text-blue-600" id="weekProgress">18/25 tasks</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">AI Confidence</span>
+                            <span class="font-semibold text-purple-600" id="aiConfidence">87%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reminder Controls -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">⏰ Smart Reminders</h3>
+                    <div class="space-y-4">
+                        <button id="reminderToggle" onclick="toggleReminders()" class="w-full bg-gray-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-gray-600 transition-colors">
+                            🔕 Enable Reminders
+                        </button>
+                        <div id="nextReminder" class="text-center p-3 bg-gray-50 rounded-lg">
+                            <div class="text-sm text-gray-600">No upcoming reminders</div>
+                        </div>
+                        <div class="text-xs text-gray-500 text-center">
+                            Get notified 5 minutes before each task and when it's time to start
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Column - AI Recommendations -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- AI Recommendations -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold flex items-center">
+                            ✨ AI Recommendations
+                        </h2>
+                        <button onclick="generateRecommendations()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:from-purple-600 hover:to-pink-600 transition-all duration-200">
+                            Refresh AI
+                        </button>
+                    </div>
+
+                    <div id="aiRecommendations" class="space-y-4">
+                        <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg border-l-4 border-blue-500">
+                            <div class="flex items-start space-x-3">
+                                <div class="text-2xl">🎯</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Focus on Mathematics Today</h4>
+                                    <p class="text-gray-600 text-sm mt-1">Based on your visual learning style, I recommend using diagrams and visual aids for algebra concepts. Your peak focus time is in 2 hours.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-green-50 to-blue-50 p-4 rounded-lg border-l-4 border-green-500">
+                            <div class="flex items-start space-x-3">
+                                <div class="text-2xl">⚡</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Take a 15-minute Break</h4>
+                                    <p class="text-gray-600 text-sm mt-1">You've been studying for 90 minutes. Research shows breaks improve retention by 23%. Try some light stretching!</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-yellow-50 to-orange-50 p-4 rounded-lg border-l-4 border-yellow-500">
+                            <div class="flex items-start space-x-3">
+                                <div class="text-2xl">📚</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Review Yesterday's Chemistry</h4>
+                                    <p class="text-gray-600 text-sm mt-1">Spaced repetition suggests reviewing organic chemistry from yesterday. This will strengthen long-term retention.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Plan -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold">📅 Study Plans</h2>
+                        <div class="flex space-x-2">
+                            <select id="planSelector" onchange="loadSelectedPlan()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                <option value="current">Current Plan</option>
+                            </select>
+                            <button onclick="showCustomPlanModal()" class="bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors">
+                                Create Custom
+                            </button>
+                            <button onclick="generateNewPlan()" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-600 transition-colors">
+                                AI Generate
+                            </button>
+                            <button onclick="clearAllTasks()" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-600 transition-colors">
+                                Clear Plan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="studyPlan" class="space-y-3">
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group">
+                            <input type="checkbox" class="mr-4 w-5 h-5 text-blue-600 rounded" onclick="toggleTask(this)">
+                            <div class="flex-1 cursor-pointer" onclick="toggleTask(this.parentElement.querySelector('input'))">
+                                <div class="font-medium">Mathematics - Quadratic Equations</div>
+                                <div class="text-sm text-gray-600">9:00 AM - 10:30 AM • Visual learning with graphs</div>
+                            </div>
+                            <div class="text-blue-600 font-semibold mr-3">90 min</div>
+                            <button onclick="deleteTask(this)" class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                🗑️
+                            </button>
+                        </div>
+
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group">
+                            <input type="checkbox" class="mr-4 w-5 h-5 text-blue-600 rounded" onclick="toggleTask(this)">
+                            <div class="flex-1 cursor-pointer" onclick="toggleTask(this.parentElement.querySelector('input'))">
+                                <div class="font-medium">Break & Physical Activity</div>
+                                <div class="text-sm text-gray-600">10:30 AM - 10:45 AM • Light stretching recommended</div>
+                            </div>
+                            <div class="text-green-600 font-semibold mr-3">15 min</div>
+                            <button onclick="deleteTask(this)" class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                🗑️
+                            </button>
+                        </div>
+
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group bg-green-50">
+                            <input type="checkbox" class="mr-4 w-5 h-5 text-blue-600 rounded" checked onclick="toggleTask(this)">
+                            <div class="flex-1 cursor-pointer" onclick="toggleTask(this.parentElement.querySelector('input'))">
+                                <div class="font-medium line-through text-gray-500">Chemistry Review - Organic Compounds</div>
+                                <div class="text-sm text-gray-600">10:45 AM - 12:00 PM • Spaced repetition session</div>
+                            </div>
+                            <div class="text-gray-500 font-semibold mr-3">75 min</div>
+                            <button onclick="deleteTask(this)" class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                🗑️
+                            </button>
+                        </div>
+
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group">
+                            <input type="checkbox" class="mr-4 w-5 h-5 text-blue-600 rounded" onclick="toggleTask(this)">
+                            <div class="flex-1 cursor-pointer" onclick="toggleTask(this.parentElement.querySelector('input'))">
+                                <div class="font-medium">English Literature - Essay Writing</div>
+                                <div class="text-sm text-gray-600">2:00 PM - 3:30 PM • Practice with feedback</div>
+                            </div>
+                            <div class="text-blue-600 font-semibold mr-3">90 min</div>
+                            <button onclick="deleteTask(this)" class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                🗑️
+                            </button>
+                        </div>
+
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group">
+                            <input type="checkbox" class="mr-4 w-5 h-5 text-blue-600 rounded" onclick="toggleTask(this)">
+                            <div class="flex-1 cursor-pointer" onclick="toggleTask(this.parentElement.querySelector('input'))">
+                                <div class="font-medium">History - World War II Timeline</div>
+                                <div class="text-sm text-gray-600">4:00 PM - 5:00 PM • Visual timeline creation</div>
+                            </div>
+                            <div class="text-blue-600 font-semibold mr-3">60 min</div>
+                            <button onclick="deleteTask(this)" class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Custom Task -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">➕ Add Custom Task</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <input type="text" id="taskSubject" placeholder="Subject (e.g., Physics)" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <input type="text" id="taskTopic" placeholder="Topic (e.g., Newton's Laws)" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <input type="time" id="taskStartTime" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <input type="number" id="taskDuration" placeholder="Duration (minutes)" min="15" max="300" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="flex space-x-4">
+                        <select id="taskMethod" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="reading">Reading & Notes 📚</option>
+                            <option value="practice">Practice Problems 📝</option>
+                            <option value="review">Review Session 🔄</option>
+                            <option value="project">Project Work 🛠️</option>
+                            <option value="research">Research 🔍</option>
+                        </select>
+                        <button onclick="addCustomTask()" class="bg-green-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-600 transition-colors">
+                            Add Task
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Subject -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">📚 Manage Subjects</h3>
+                    <div class="flex space-x-4">
+                        <input type="text" id="newSubject" placeholder="Subject name (e.g., Physics)" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <select id="difficulty" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="easy">Easy 🟢</option>
+                            <option value="medium">Medium 🟡</option>
+                            <option value="hard">Hard 🔴</option>
+                        </select>
+                        <button onclick="addSubject()" class="bg-blue-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                            Add Subject
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Processing Modal -->
+    <div id="aiModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md mx-4">
+            <div class="text-center">
+                <div class="text-6xl mb-4 pulse-animation">🤖</div>
+                <h3 class="text-xl font-semibold mb-2">AI is thinking...</h3>
+                <p class="text-gray-600 mb-4">Analyzing your learning patterns and generating personalized recommendations</p>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progressBar" class="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Plan Modal -->
+    <div id="customPlanModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-semibold">🎯 Create Custom Study Plan</h3>
+                <button onclick="hideCustomPlanModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Plan Name</label>
+                        <input type="text" id="customPlanName" placeholder="e.g., Exam Week Schedule" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Plan Date</label>
+                        <input type="date" id="customPlanDate" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">📝 Add Tasks to Plan</h4>
+                    <div id="customTasksList" class="space-y-3 mb-4">
+                        <!-- Custom tasks will be added here -->
+                    </div>
+                    
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <input type="text" id="modalTaskSubject" placeholder="Subject" class="p-3 border border-gray-300 rounded-lg">
+                            <input type="text" id="modalTaskTopic" placeholder="Topic" class="p-3 border border-gray-300 rounded-lg">
+                            <input type="time" id="modalTaskStartTime" class="p-3 border border-gray-300 rounded-lg">
+                            <input type="number" id="modalTaskDuration" placeholder="Duration (min)" min="15" max="300" class="p-3 border border-gray-300 rounded-lg">
+                        </div>
+                        <div class="flex space-x-4">
+                            <select id="modalTaskMethod" class="flex-1 p-3 border border-gray-300 rounded-lg">
+                                <option value="reading">Reading & Notes 📚</option>
+                                <option value="practice">Practice Problems 📝</option>
+                                <option value="review">Review Session 🔄</option>
+                                <option value="project">Project Work 🛠️</option>
+                                <option value="research">Research 🔍</option>
+                            </select>
+                            <button onclick="addTaskToCustomPlan()" class="bg-blue-500 text-white px-4 py-3 rounded-lg hover:bg-blue-600">
+                                Add Task
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-4 pt-4">
+                    <button onclick="saveCustomPlan()" class="flex-1 bg-green-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-600 transition-colors">
+                        Save Plan
+                    </button>
+                    <button onclick="hideCustomPlanModal()" class="flex-1 bg-gray-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-gray-600 transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AI Learning Profile Data
+        let userProfile = {
+            learningStyle: 'visual',
+            intensity: 'moderate',
+            studyTime: 'morning',
+            subjects: ['Mathematics', 'Chemistry', 'English Literature', 'History'],
+            completedTasks: 3,
+            totalTasks: 5,
+            streak: 7
+        };
+
+        // Study Plans Storage
+        let studyPlans = {
+            current: {
+                name: 'Current Plan',
+                date: new Date().toISOString().split('T')[0],
+                tasks: []
+            }
+        };
+
+        let currentPlanId = 'current';
+        let customPlanTasks = [];
+
+        // AI Recommendation Engine
+        const aiRecommendations = {
+            visual: {
+                methods: ['diagrams', 'charts', 'mind maps', 'visual aids', 'color coding'],
+                tips: ['Use visual organizers', 'Create flowcharts', 'Draw concept maps']
+            },
+            auditory: {
+                methods: ['recordings', 'discussions', 'verbal repetition', 'music mnemonics'],
+                tips: ['Read aloud', 'Join study groups', 'Use audio resources']
+            },
+            kinesthetic: {
+                methods: ['hands-on activities', 'movement', 'practical exercises', 'experiments'],
+                tips: ['Take walking breaks', 'Use manipulatives', 'Practice with real examples']
+            },
+            reading: {
+                methods: ['note-taking', 'summarizing', 'written exercises', 'text analysis'],
+                tips: ['Create detailed notes', 'Write summaries', 'Use flashcards']
+            }
+        };
+
+        function updateProfile() {
+            showAIModal();
+            
+            userProfile.learningStyle = document.getElementById('learningStyle').value;
+            userProfile.intensity = document.getElementById('intensity').value;
+            userProfile.studyTime = document.getElementById('studyTime').value;
+            
+            setTimeout(() => {
+                hideAIModal();
+                generateRecommendations();
+                showNotification('AI Profile updated! New recommendations generated.', 'success');
+            }, 2000);
+        }
+
+        function generateRecommendations() {
+            showAIModal();
+            
+            setTimeout(() => {
+                const style = userProfile.learningStyle;
+                const recommendations = aiRecommendations[style];
+                
+                const aiContainer = document.getElementById('aiRecommendations');
+                const newRecommendations = [
+                    {
+                        icon: '🎯',
+                        title: `Optimize for ${style.charAt(0).toUpperCase() + style.slice(1)} Learning`,
+                        description: `Try ${recommendations.methods[Math.floor(Math.random() * recommendations.methods.length)]} for better retention. ${recommendations.tips[Math.floor(Math.random() * recommendations.tips.length)]}.`,
+                        color: 'blue'
+                    },
+                    {
+                        icon: '⚡',
+                        title: 'Smart Break Reminder',
+                        description: `Based on your ${userProfile.intensity} intensity, take a ${getBreakDuration()} break every ${getStudyDuration()} minutes.`,
+                        color: 'green'
+                    },
+                    {
+                        icon: '📊',
+                        title: 'Performance Insight',
+                        description: `Your completion rate is ${Math.round((userProfile.completedTasks / userProfile.totalTasks) * 100)}%. AI suggests focusing on ${getWeakestSubject()} next.`,
+                        color: 'purple'
+                    }
+                ];
+                
+                aiContainer.innerHTML = newRecommendations.map(rec => `
+                    <div class="bg-gradient-to-r from-${rec.color}-50 to-purple-50 p-4 rounded-lg border-l-4 border-${rec.color}-500">
+                        <div class="flex items-start space-x-3">
+                            <div class="text-2xl">${rec.icon}</div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">${rec.title}</h4>
+                                <p class="text-gray-600 text-sm mt-1">${rec.description}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                hideAIModal();
+                showNotification('AI recommendations updated!', 'success');
+            }, 1500);
+        }
+
+        function generatePlan() {
+            showAIModal();
+            
+            setTimeout(() => {
+                const subjects = userProfile.subjects;
+                const studyTime = userProfile.studyTime;
+                const intensity = userProfile.intensity;
+                
+                const plan = generateSmartSchedule(subjects, studyTime, intensity);
+                
+                const planContainer = document.getElementById('studyPlan');
+                planContainer.innerHTML = plan.map(task => `
+                    <div class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer" onclick="toggleTask(this)">
+                        <input type="checkbox" class="mr-4 w-5 h-5 text-blue-600 rounded">
+                        <div class="flex-1">
+                            <div class="font-medium">${task.subject} - ${task.topic}</div>
+                            <div class="text-sm text-gray-600">${task.time} • ${task.method}</div>
+                        </div>
+                        <div class="text-blue-600 font-semibold">${task.duration}</div>
+                    </div>
+                `).join('');
+                
+                hideAIModal();
+                showNotification('New AI-generated study plan created!', 'success');
+            }, 2000);
+        }
+
+        function generateSmartSchedule(subjects, timePreference, intensity) {
+            const topics = {
+                'Mathematics': ['Quadratic Equations', 'Calculus Basics', 'Statistics', 'Geometry'],
+                'Chemistry': ['Organic Compounds', 'Chemical Reactions', 'Periodic Table', 'Molecular Structure'],
+                'English Literature': ['Essay Writing', 'Poetry Analysis', 'Character Development', 'Literary Devices'],
+                'History': ['World War II Timeline', 'Ancient Civilizations', 'Industrial Revolution', 'Cold War Era'],
+                'Physics': ['Newton\'s Laws', 'Electromagnetic Waves', 'Quantum Basics', 'Thermodynamics'],
+                'Biology': ['Cell Structure', 'Genetics', 'Evolution', 'Ecosystems']
+            };
+            
+            const methods = aiRecommendations[userProfile.learningStyle].methods;
+            const durations = intensity === 'light' ? [45, 60] : intensity === 'moderate' ? [60, 90] : [90, 120];
+            
+            let startTime = timePreference === 'morning' ? 9 : timePreference === 'afternoon' ? 13 : 18;
+            const schedule = [];
+            
+            subjects.slice(0, 4).forEach((subject, index) => {
+                const duration = durations[Math.floor(Math.random() * durations.length)];
+                const endTime = startTime + (duration / 60);
+                
+                schedule.push({
+                    subject: subject,
+                    topic: topics[subject] ? topics[subject][Math.floor(Math.random() * topics[subject].length)] : 'Review Session',
+                    time: `${formatTime(startTime)} - ${formatTime(endTime)}`,
+                    duration: `${duration} min`,
+                    method: methods[Math.floor(Math.random() * methods.length)]
+                });
+                
+                startTime = endTime + 0.25; // 15 min break
+                
+                if (index < subjects.length - 1) {
+                    schedule.push({
+                        subject: 'Break & Physical Activity',
+                        topic: '',
+                        time: `${formatTime(endTime)} - ${formatTime(startTime)}`,
+                        duration: '15 min',
+                        method: 'Light stretching recommended'
+                    });
+                }
+            });
+            
+            return schedule;
+        }
+
+        function formatTime(hour) {
+            const h = Math.floor(hour);
+            const m = Math.round((hour - h) * 60);
+            const period = h >= 12 ? 'PM' : 'AM';
+            const displayHour = h > 12 ? h - 12 : h === 0 ? 12 : h;
+            return `${displayHour}:${m.toString().padStart(2, '0')} ${period}`;
+        }
+
+        function getBreakDuration() {
+            return userProfile.intensity === 'light' ? '10-15 minute' : 
+                   userProfile.intensity === 'moderate' ? '15-20 minute' : '20-25 minute';
+        }
+
+        function getStudyDuration() {
+            return userProfile.intensity === 'light' ? '45-60' : 
+                   userProfile.intensity === 'moderate' ? '60-90' : '90-120';
+        }
+
+        function getWeakestSubject() {
+            return userProfile.subjects[Math.floor(Math.random() * userProfile.subjects.length)];
+        }
+
+        function toggleTask(checkbox) {
+            const element = checkbox.closest('.group');
+            const taskText = element.querySelector('.font-medium');
+            
+            if (checkbox.checked) {
+                taskText.classList.add('line-through', 'text-gray-500');
+                element.classList.add('bg-green-50');
+                userProfile.completedTasks++;
+            } else {
+                taskText.classList.remove('line-through', 'text-gray-500');
+                element.classList.remove('bg-green-50');
+                userProfile.completedTasks--;
+            }
+            
+            updateProgress();
+        }
+
+        function deleteTask(button) {
+            const taskElement = button.closest('.group');
+            const checkbox = taskElement.querySelector('input[type="checkbox"]');
+            
+            if (checkbox.checked) {
+                userProfile.completedTasks--;
+            }
+            userProfile.totalTasks--;
+            
+            taskElement.remove();
+            updateProgress();
+            showNotification('Task deleted!', 'success');
+        }
+
+        function clearAllTasks() {
+            const planContainer = document.getElementById('studyPlan');
+            planContainer.innerHTML = '<div class="text-center py-8 text-gray-500">No tasks scheduled. Click "Generate New Plan" to create one!</div>';
+            
+            userProfile.completedTasks = 0;
+            userProfile.totalTasks = 0;
+            updateProgress();
+            showNotification('All tasks cleared!', 'success');
+        }
+
+        function generateNewPlan() {
+            showAIModal();
+            
+            setTimeout(() => {
+                const subjects = userProfile.subjects;
+                const studyTime = userProfile.studyTime;
+                const intensity = userProfile.intensity;
+                
+                const plan = generateSmartSchedule(subjects, studyTime, intensity);
+                
+                const planContainer = document.getElementById('studyPlan');
+                planContainer.innerHTML = plan.map(task => `
+                    <div class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group">
+                        <input type="checkbox" class="mr-4 w-5 h-5 text-blue-600 rounded" onclick="toggleTask(this)">
+                        <div class="flex-1 cursor-pointer" onclick="toggleTask(this.parentElement.querySelector('input'))">
+                            <div class="font-medium">${task.subject}${task.topic ? ' - ' + task.topic : ''}</div>
+                            <div class="text-sm text-gray-600">${task.time} • ${task.method}</div>
+                        </div>
+                        <div class="text-blue-600 font-semibold mr-3">${task.duration}</div>
+                        <button onclick="deleteTask(this)" class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                            🗑️
+                        </button>
+                    </div>
+                `).join('');
+                
+                // Reset task counts
+                userProfile.completedTasks = 0;
+                userProfile.totalTasks = plan.length;
+                updateProgress();
+                
+                hideAIModal();
+                showNotification('New AI-generated study plan created!', 'success');
+            }, 2000);
+        }
+
+        function addCustomTask() {
+            const subject = document.getElementById('taskSubject').value.trim();
+            const topic = document.getElementById('taskTopic').value.trim();
+            const startTime = document.getElementById('taskStartTime').value;
+            const duration = document.getElementById('taskDuration').value;
+            const method = document.getElementById('taskMethod').value;
+
+            if (!subject || !startTime || !duration) {
+                showNotification('Please fill in subject, start time, and duration!', 'error');
+                return;
+            }
+
+            const endTime = calculateEndTime(startTime, parseInt(duration));
+            const task = {
+                subject: subject,
+                topic: topic || 'Study Session',
+                time: `${formatTimeInput(startTime)} - ${endTime}`,
+                duration: `${duration} min`,
+                method: getMethodText(method),
+                completed: false
+            };
+
+            addTaskToCurrentPlan(task);
+            
+            // Clear inputs
+            document.getElementById('taskSubject').value = '';
+            document.getElementById('taskTopic').value = '';
+            document.getElementById('taskStartTime').value = '';
+            document.getElementById('taskDuration').value = '';
+            
+            showNotification('Custom task added to current plan!', 'success');
+        }
+
+        function addSubject() {
+            const subjectInput = document.getElementById('newSubject');
+            const difficulty = document.getElementById('difficulty').value;
+            
+            if (subjectInput.value.trim()) {
+                const newSubject = subjectInput.value.trim();
+                userProfile.subjects.push(newSubject);
+                subjectInput.value = '';
+                showNotification(`${newSubject} added! AI will include it in future plans.`, 'success');
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('todayProgress').textContent = `${userProfile.completedTasks}/${userProfile.totalTasks} tasks`;
+            document.getElementById('aiConfidence').textContent = `${Math.round((userProfile.completedTasks / userProfile.totalTasks) * 100)}%`;
+        }
+
+        function showAIModal() {
+            const modal = document.getElementById('aiModal');
+            const progressBar = document.getElementById('progressBar');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 20;
+                if (progress > 100) progress = 100;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                }
+            }, 200);
+        }
+
+        function hideAIModal() {
+            const modal = document.getElementById('aiModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('progressBar').style.width = '0%';
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            let bgColor = 'bg-blue-500';
+            let duration = 3000;
+            
+            switch(type) {
+                case 'success': bgColor = 'bg-green-500'; break;
+                case 'error': bgColor = 'bg-red-500'; break;
+                case 'urgent': bgColor = 'bg-red-600'; duration = 8000; break;
+                case 'reminder': bgColor = 'bg-orange-500'; duration = 5000; break;
+                default: bgColor = 'bg-blue-500';
+            }
+            
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${bgColor} shadow-lg border-l-4 border-white`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-2 text-white hover:text-gray-200">×</button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (document.body.contains(notification)) {
+                    notification.remove();
+                }
+            }, duration);
+        }
+
+        // Plan Management Functions
+        function showCustomPlanModal() {
+            document.getElementById('customPlanModal').classList.remove('hidden');
+            document.getElementById('customPlanModal').classList.add('flex');
+            document.getElementById('customPlanDate').value = new Date().toISOString().split('T')[0];
+            customPlanTasks = [];
+            updateCustomTasksList();
+        }
+
+        function hideCustomPlanModal() {
+            document.getElementById('customPlanModal').classList.add('hidden');
+            document.getElementById('customPlanModal').classList.remove('flex');
+            clearCustomPlanInputs();
+        }
+
+        function addTaskToCustomPlan() {
+            const subject = document.getElementById('modalTaskSubject').value.trim();
+            const topic = document.getElementById('modalTaskTopic').value.trim();
+            const startTime = document.getElementById('modalTaskStartTime').value;
+            const duration = document.getElementById('modalTaskDuration').value;
+            const method = document.getElementById('modalTaskMethod').value;
+
+            if (!subject || !startTime || !duration) {
+                showNotification('Please fill in subject, start time, and duration!', 'error');
+                return;
+            }
+
+            const endTime = calculateEndTime(startTime, parseInt(duration));
+            const task = {
+                subject: subject,
+                topic: topic || 'Study Session',
+                time: `${formatTimeInput(startTime)} - ${endTime}`,
+                duration: `${duration} min`,
+                method: getMethodText(method),
+                completed: false
+            };
+
+            customPlanTasks.push(task);
+            updateCustomTasksList();
+            clearModalInputs();
+        }
+
+        function updateCustomTasksList() {
+            const container = document.getElementById('customTasksList');
+            if (customPlanTasks.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No tasks added yet</p>';
+                return;
+            }
+
+            container.innerHTML = customPlanTasks.map((task, index) => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex-1">
+                        <div class="font-medium">${task.subject}${task.topic ? ' - ' + task.topic : ''}</div>
+                        <div class="text-sm text-gray-600">${task.time} • ${task.method}</div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-blue-600 font-semibold text-sm">${task.duration}</span>
+                        <button onclick="removeCustomTask(${index})" class="text-red-500 hover:text-red-700 p-1">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeCustomTask(index) {
+            customPlanTasks.splice(index, 1);
+            updateCustomTasksList();
+        }
+
+        function saveCustomPlan() {
+            const planName = document.getElementById('customPlanName').value.trim();
+            const planDate = document.getElementById('customPlanDate').value;
+
+            if (!planName) {
+                showNotification('Please enter a plan name!', 'error');
+                return;
+            }
+
+            if (customPlanTasks.length === 0) {
+                showNotification('Please add at least one task!', 'error');
+                return;
+            }
+
+            const planId = 'plan_' + Date.now();
+            studyPlans[planId] = {
+                name: planName,
+                date: planDate,
+                tasks: [...customPlanTasks]
+            };
+
+            updatePlanSelector();
+            hideCustomPlanModal();
+            showNotification(`Plan "${planName}" saved successfully!`, 'success');
+        }
+
+        function loadSelectedPlan() {
+            const selector = document.getElementById('planSelector');
+            currentPlanId = selector.value;
+            const plan = studyPlans[currentPlanId];
+            
+            if (plan && plan.tasks.length > 0) {
+                displayPlan(plan.tasks);
+                userProfile.totalTasks = plan.tasks.length;
+                userProfile.completedTasks = plan.tasks.filter(task => task.completed).length;
+                updateProgress();
+                setupReminders(); // Setup reminders for new plan
+            } else {
+                clearAllTasks();
+            }
+        }
+
+        function updatePlanSelector() {
+            const selector = document.getElementById('planSelector');
+            selector.innerHTML = Object.keys(studyPlans).map(planId => {
+                const plan = studyPlans[planId];
+                return `<option value="${planId}">${plan.name} (${plan.date})</option>`;
+            }).join('');
+        }
+
+        function displayPlan(tasks) {
+            const planContainer = document.getElementById('studyPlan');
+            planContainer.innerHTML = tasks.map((task, index) => `
+                <div class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group ${task.completed ? 'bg-green-50' : ''}">
+                    <input type="checkbox" class="mr-4 w-5 h-5 text-blue-600 rounded" ${task.completed ? 'checked' : ''} onclick="toggleTaskInPlan(${index})">
+                    <div class="flex-1 cursor-pointer" onclick="toggleTaskInPlan(${index})">
+                        <div class="font-medium ${task.completed ? 'line-through text-gray-500' : ''}">${task.subject}${task.topic ? ' - ' + task.topic : ''}</div>
+                        <div class="text-sm text-gray-600">${task.time} • ${task.method}</div>
+                    </div>
+                    <div class="text-blue-600 font-semibold mr-3">${task.duration}</div>
+                    <button onclick="deleteTaskFromPlan(${index})" class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                        🗑️
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleTaskInPlan(index) {
+            const plan = studyPlans[currentPlanId];
+            plan.tasks[index].completed = !plan.tasks[index].completed;
+            
+            userProfile.completedTasks = plan.tasks.filter(task => task.completed).length;
+            updateProgress();
+            displayPlan(plan.tasks);
+        }
+
+        function deleteTaskFromPlan(index) {
+            const plan = studyPlans[currentPlanId];
+            if (plan.tasks[index].completed) {
+                userProfile.completedTasks--;
+            }
+            plan.tasks.splice(index, 1);
+            userProfile.totalTasks = plan.tasks.length;
+            
+            updateProgress();
+            displayPlan(plan.tasks);
+            showNotification('Task deleted!', 'success');
+        }
+
+        function addTaskToCurrentPlan(task) {
+            const plan = studyPlans[currentPlanId];
+            plan.tasks.push(task);
+            userProfile.totalTasks = plan.tasks.length;
+            updateProgress();
+            displayPlan(plan.tasks);
+            setupReminders(); // Update reminders when tasks are added
+        }
+
+        // Helper Functions
+        function calculateEndTime(startTime, durationMinutes) {
+            const [hours, minutes] = startTime.split(':').map(Number);
+            const startDate = new Date();
+            startDate.setHours(hours, minutes, 0, 0);
+            
+            const endDate = new Date(startDate.getTime() + durationMinutes * 60000);
+            return formatTimeInput(endDate.toTimeString().slice(0, 5));
+        }
+
+        function formatTimeInput(timeString) {
+            const [hours, minutes] = timeString.split(':').map(Number);
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const displayHour = hours > 12 ? hours - 12 : hours === 0 ? 12 : hours;
+            return `${displayHour}:${minutes.toString().padStart(2, '0')} ${period}`;
+        }
+
+        function getMethodText(method) {
+            const methods = {
+                reading: 'Reading & Notes 📚',
+                practice: 'Practice Problems 📝',
+                review: 'Review Session 🔄',
+                project: 'Project Work 🛠️',
+                research: 'Research 🔍'
+            };
+            return methods[method] || method;
+        }
+
+        function clearCustomPlanInputs() {
+            document.getElementById('customPlanName').value = '';
+            document.getElementById('customPlanDate').value = '';
+            customPlanTasks = [];
+            updateCustomTasksList();
+            clearModalInputs();
+        }
+
+        function clearModalInputs() {
+            document.getElementById('modalTaskSubject').value = '';
+            document.getElementById('modalTaskTopic').value = '';
+            document.getElementById('modalTaskStartTime').value = '';
+            document.getElementById('modalTaskDuration').value = '';
+        }
+
+        // Reminder System
+        let reminders = [];
+        let reminderInterval;
+
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        showNotification('Notifications enabled! You\'ll get reminders for your tasks.', 'success');
+                    }
+                });
+            }
+        }
+
+        function parseTimeToMinutes(timeString) {
+            // Parse "9:00 AM" format to minutes since midnight
+            const [time, period] = timeString.split(' ');
+            const [hours, minutes] = time.split(':').map(Number);
+            let totalHours = hours;
+            
+            if (period === 'PM' && hours !== 12) totalHours += 12;
+            if (period === 'AM' && hours === 12) totalHours = 0;
+            
+            return totalHours * 60 + minutes;
+        }
+
+        function getCurrentTimeInMinutes() {
+            const now = new Date();
+            return now.getHours() * 60 + now.getMinutes();
+        }
+
+        function setupReminders() {
+            reminders = [];
+            const plan = studyPlans[currentPlanId];
+            
+            if (!plan || !plan.tasks) return;
+            
+            plan.tasks.forEach((task, index) => {
+                if (!task.completed && task.time.includes(' - ')) {
+                    const startTime = task.time.split(' - ')[0];
+                    const taskTimeInMinutes = parseTimeToMinutes(startTime);
+                    
+                    reminders.push({
+                        taskIndex: index,
+                        taskName: `${task.subject}${task.topic ? ' - ' + task.topic : ''}`,
+                        timeInMinutes: taskTimeInMinutes,
+                        duration: task.duration,
+                        notified: false
+                    });
+                }
+            });
+            
+            // Sort reminders by time
+            reminders.sort((a, b) => a.timeInMinutes - b.timeInMinutes);
+            updateReminderDisplay();
+        }
+
+        function checkReminders() {
+            const currentTime = getCurrentTimeInMinutes();
+            
+            reminders.forEach(reminder => {
+                if (!reminder.notified) {
+                    const timeDiff = reminder.timeInMinutes - currentTime;
+                    
+                    // Notify 5 minutes before
+                    if (timeDiff <= 5 && timeDiff > 0) {
+                        showTaskReminder(reminder, 'upcoming');
+                        reminder.notified = true;
+                    }
+                    // Notify when it's time
+                    else if (timeDiff <= 0 && timeDiff > -5) {
+                        showTaskReminder(reminder, 'now');
+                        reminder.notified = true;
+                    }
+                }
+            });
+        }
+
+        function showTaskReminder(reminder, type) {
+            const message = type === 'upcoming' 
+                ? `⏰ Reminder: "${reminder.taskName}" starts in 5 minutes!`
+                : `🚨 Time to start: "${reminder.taskName}" (${reminder.duration})`;
+            
+            // Browser notification
+            if (Notification.permission === 'granted') {
+                const notification = new Notification('Study Planner Reminder', {
+                    body: message,
+                    icon: '🎯',
+                    tag: `reminder-${reminder.taskIndex}`,
+                    requireInteraction: true
+                });
+                
+                notification.onclick = () => {
+                    window.focus();
+                    notification.close();
+                };
+                
+                // Auto close after 10 seconds
+                setTimeout(() => notification.close(), 10000);
+            }
+            
+            // In-app notification
+            showNotification(message, type === 'now' ? 'urgent' : 'reminder');
+            
+            // Play sound
+            playReminderSound(type);
+            
+            // Show modal for immediate tasks
+            if (type === 'now') {
+                showTaskAlarmModal(reminder);
+            }
+        }
+
+        function playReminderSound(type) {
+            // Create audio context for sound
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(type === 'now' ? 800 : 600, audioContext.currentTime);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function showTaskAlarmModal(reminder) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-8 max-w-md mx-4 text-center animate-pulse">
+                    <div class="text-6xl mb-4">⏰</div>
+                    <h3 class="text-2xl font-bold mb-2 text-red-600">Time to Study!</h3>
+                    <p class="text-lg mb-4">${reminder.taskName}</p>
+                    <p class="text-gray-600 mb-6">Duration: ${reminder.duration}</p>
+                    <div class="flex space-x-4">
+                        <button onclick="startTask(${reminder.taskIndex}); this.closest('.fixed').remove();" class="flex-1 bg-green-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-600">
+                            Start Now
+                        </button>
+                        <button onclick="snoozeTask(${reminder.taskIndex}); this.closest('.fixed').remove();" class="flex-1 bg-yellow-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-yellow-600">
+                            Snooze 5min
+                        </button>
+                        <button onclick="this.closest('.fixed').remove();" class="flex-1 bg-gray-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-gray-600">
+                            Dismiss
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Auto dismiss after 30 seconds
+            setTimeout(() => {
+                if (document.body.contains(modal)) {
+                    modal.remove();
+                }
+            }, 30000);
+        }
+
+        function startTask(taskIndex) {
+            const plan = studyPlans[currentPlanId];
+            const task = plan.tasks[taskIndex];
+            
+            showNotification(`Started: ${task.subject}${task.topic ? ' - ' + task.topic : ''}`, 'success');
+            
+            // Highlight the current task
+            displayPlan(plan.tasks);
+            const taskElements = document.querySelectorAll('#studyPlan .group');
+            if (taskElements[taskIndex]) {
+                taskElements[taskIndex].classList.add('ring-2', 'ring-blue-500', 'bg-blue-50');
+                taskElements[taskIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function snoozeTask(taskIndex) {
+            const reminder = reminders.find(r => r.taskIndex === taskIndex);
+            if (reminder) {
+                reminder.timeInMinutes = getCurrentTimeInMinutes() + 5;
+                reminder.notified = false;
+                showNotification('Task snoozed for 5 minutes', 'success');
+                updateReminderDisplay();
+            }
+        }
+
+        function updateReminderDisplay() {
+            const currentTime = getCurrentTimeInMinutes();
+            const upcomingReminders = reminders.filter(r => !r.notified && r.timeInMinutes > currentTime);
+            
+            // Update next reminder display
+            const nextReminderElement = document.getElementById('nextReminder');
+            if (nextReminderElement && upcomingReminders.length > 0) {
+                const next = upcomingReminders[0];
+                const minutesUntil = next.timeInMinutes - currentTime;
+                const hoursUntil = Math.floor(minutesUntil / 60);
+                const minsUntil = minutesUntil % 60;
+                
+                let timeText = '';
+                if (hoursUntil > 0) {
+                    timeText = `${hoursUntil}h ${minsUntil}m`;
+                } else {
+                    timeText = `${minsUntil}m`;
+                }
+                
+                nextReminderElement.innerHTML = `
+                    <div class="text-sm text-gray-600">Next Reminder</div>
+                    <div class="font-semibold text-orange-600">${next.taskName} in ${timeText}</div>
+                `;
+            }
+        }
+
+        function toggleReminders() {
+            const button = document.getElementById('reminderToggle');
+            
+            if (reminderInterval) {
+                clearInterval(reminderInterval);
+                reminderInterval = null;
+                button.textContent = '🔕 Enable Reminders';
+                button.className = button.className.replace('bg-green-500', 'bg-gray-500').replace('hover:bg-green-600', 'hover:bg-gray-600');
+                showNotification('Reminders disabled', 'success');
+            } else {
+                requestNotificationPermission();
+                setupReminders();
+                reminderInterval = setInterval(checkReminders, 30000); // Check every 30 seconds
+                button.textContent = '🔔 Reminders On';
+                button.className = button.className.replace('bg-gray-500', 'bg-green-500').replace('hover:bg-gray-600', 'hover:bg-green-600');
+                showNotification('Reminders enabled! You\'ll get notified before each task.', 'success');
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            generateRecommendations();
+            updateProgress();
+            updatePlanSelector();
+            
+            // Set today's date as default
+            document.getElementById('customPlanDate').value = new Date().toISOString().split('T')[0];
+            
+            // Request notification permission on load
+            requestNotificationPermission();
+            
+            // Setup initial reminders
+            setupReminders();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9718f2abf2fa3c04',t:'MTc1NTU5OTEzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
